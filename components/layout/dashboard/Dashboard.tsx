@@ -1,6 +1,6 @@
 "use client";
 import { Flex, Heading, Button } from "@chakra-ui/react";
-import { createResume } from "../../lib/actions";
+import { createResumeAction } from "../../lib/actions";
 import ResumeCard from "./ResumeCard";
 import { ResumeData } from "@/types/resume";
 
@@ -11,9 +11,9 @@ const Dashboard = ({ resumes }: { resumes: ResumeData[] }) => {
         <Heading>My Resumes</Heading>
         <Button
           onClick={() =>
-            createResume({
+            createResumeAction({
               title: "Testio",
-              workExperience: [],
+              workExperiences: [],
               personalInfo: {
                 firstName: "Dominic",
                 lastName: "Abbott",

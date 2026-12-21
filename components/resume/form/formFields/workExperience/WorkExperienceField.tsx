@@ -8,7 +8,7 @@ import ExperienceBox from "./ExperienceBox";
 import ExperienceForm from "./ExperienceForm";
 import { toaster } from "@/components/ui/toaster";
 import { useParams } from "next/navigation";
-import { WorkExperiences } from "@/components/lib/resume.z";
+import { WorkExperience } from "@/components/lib/resume.z";
 import { useResumeStore } from "@/components/lib/resume.store";
 
 const MotionFlex = motion(Flex);
@@ -23,7 +23,7 @@ const WorkExperienceField = () => {
   const resume = useResumeStore((s) => s.resume);
   const workExperiences = resume?.workExperiences;
 
-  const handleSubmit = async (d: WorkExperiences) => {
+  const handleSubmit = async (d: WorkExperience) => {
     // if (d.jobTitle?.length === 0) {
     //   console.error("Job title needed");
     //   setTrigger(false);
@@ -90,9 +90,9 @@ const WorkExperienceField = () => {
         }}
         overflow="hidden"
       >
-        {isCreating && (
+        {/* {isCreating && (
           <ExperienceForm trigger={trigger} onSubmit={handleSubmit} />
-        )}
+        )} */}
         <ExperienceBox experience={undefined} />
 
         <Flex alignItems="center" width="100%" gap="8px">

@@ -1,9 +1,9 @@
 "use client";
-import { AppResume } from "@/types/resume";
+import { ResumeData } from "@/types/resume";
 import { Flex, Text } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 
-const ResumeCard = ({ resume }: { resume: AppResume }) => {
+const ResumeCard = ({ resume }: { resume: ResumeData }) => {
   const router = useRouter();
 
   return (
@@ -42,7 +42,7 @@ const ResumeCard = ({ resume }: { resume: AppResume }) => {
       >
         <Text fontSize="12px">Created at:</Text>
         <Text justifySelf="flex-end" fontSize="10px" fontWeight="700">
-          {resume?.createdAt?.toLocaleDateString("en-GB")}
+          {/* {resume?.createdAt?.toLocaleDateString("en-GB")} */}
         </Text>
       </Flex>
     </Flex>

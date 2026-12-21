@@ -1,7 +1,8 @@
 import { auth } from "@/auth";
 import Dashboard from "@/components/layout/dashboard/Dashboard";
 import { prisma } from "@/lib/prisma";
-import { AppResume } from "@/types/resume";
+import { ResumeData } from "@/types/resume";
+import { Resume } from "@prisma/client";
 import { redirect } from "next/navigation";
 
 const DashboardPage = async () => {
@@ -19,7 +20,7 @@ const DashboardPage = async () => {
       updatedAt: "desc",
     },
   });
-  return <Dashboard resumes={resumes as AppResume[]} />;
+  return <Dashboard resumes={resumes as ResumeData[]} />;
 };
 
 export default DashboardPage;

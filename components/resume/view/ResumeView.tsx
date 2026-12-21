@@ -6,7 +6,7 @@ import { useResumeStore } from "@/components/lib/resume.store";
 
 const ResumeView = () => {
   const summary = useResumeStore((s) => s.resume)?.summary;
-  console.log("summary", summary);
+
   return (
     <Stack
       height="100%"

@@ -27,6 +27,9 @@ const ResumePage = async ({ params }: { params: Promise<{ id: string }> }) => {
     notFound();
   }
 
+  // TODO: Avoid casting PrismaResume directly to ResumeData. At this Prisma
+  // boundary, map fields explicitly (and normalize null/undefined defaults) or
+  // extract a mapper/repository function. This cast can hide schema drift.
   return (
     <Flex width="100%" minH="0" height="calc(100vh - 63px)" overflow="hidden">
       <ResumeBuilder resume={resume as ResumeData} />

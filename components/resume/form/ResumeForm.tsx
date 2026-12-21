@@ -4,35 +4,49 @@ import SummaryField from "./formFields/SummaryField";
 import WorkExperienceField from "./formFields/workExperience/WorkExperienceField";
 import { useResumeStore } from "@/components/lib/resume.store";
 import { FormProvider, useForm } from "react-hook-form";
-import { Resume } from "@/components/lib/resume.z";
+import { ResumeFormValues, resumeSchema } from "@/components/lib/resume.z";
 import { useEffect } from "react";
 import { AutoSave } from "./components/AutoSave";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const ResumeEditor = () => {
   const resume = useResumeStore((s) => s.resume);
 
-  const emptyResume: Resume = {
-    title: "",
-    personalInfo: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
-    },
-    summary: "",
-    workExperiences: [],
-  };
+  // TODO: Use default values in useForm rather than leaving the form
+  // uncontrolled. Normalize the loaded resume at this boundary:
+  // personalInfo: resume?.personalInfo ?? { firstName: "" },
+  // summary: resume?.summary ?? "",
+  // workExperiences: resume?.workExperiences ?? [],
+  // title: resume?.title ?? "".
+  // const emptyResume: ResumeFormValues = {
+  //   title: "",
+  //   personalInfo: {
+  //     firstName: "",
+  //     lastName: "",
+  //     email: "",
+  //     phone: "",
+  //   },
+  //   summary: "",
+  //   workExperiences: [],
+  // };
 
-  const form = useForm<Resume>({
-    defaultValues: resume ?? emptyResume,
-    mode: "onChange",
+  const form = useForm<ResumeFormValues>({
+    // TODO: Decide whether resolver validation is for final submit or for
+    // live editor validation. Full resumeSchema validation is not partial
+    // autosave validation; use a patch/section schema for draft saves.
+    resolver: zodResolver(resumeSchema),
+    // defaultValues: resume,
+    mode: "onBlur",
   });
 
-  const { reset } = form;
+  // TODO: If reset(resume) is needed after store updates, normalize nulls and
+  // guard against resetting while the user is editing/autosaving. Resetting can
+  // replace dirty/touched RHF state and interfere with validation.
+  // const { reset } = form;
 
-  useEffect(() => {
-    if (resume) reset(resume);
-  }, [resume, reset]);
+  // useEffect(() => {
+  //   if (resume) reset(resume);
+  // }, [resume, reset]);
 
   return (
     <FormProvider {...form}>

@@ -5,6 +5,8 @@ const PersonalInfo = () => {
   const resume = useResumeStore((s) => s.resume);
   const personalInfo = resume?.personalInfo;
 
+  console.log("resume view", resume);
+
   return (
     <Flex w="100%" justifyContent="space-between">
       <Flex flexDirection="column">

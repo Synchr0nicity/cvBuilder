@@ -1,5 +1,4 @@
-import { WorkExperience } from "@/atoms/resumeAtoms";
-import { Experience } from "@/types/resume";
+import { WorkExperience } from "@/types/resume";
 import { Field, Flex, Input, NumberInput } from "@chakra-ui/react";
 import React, { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -9,19 +8,19 @@ const ExperienceForm = ({
   onSubmit,
 }: {
   trigger: boolean;
-  onSubmit: (d: Experience) => void;
+  onSubmit: (d: WorkExperience) => void;
 }) => {
   const {
     control,
     register,
     formState: { isDirty },
     handleSubmit,
-  } = useForm<Experience>({
+  } = useForm<WorkExperience>({
     defaultValues: {
       jobTitle: "",
       company: "",
-      startDate: "",
-      endDate: "",
+      // startDate: "",
+      // endDate: "",
       location: "",
     },
   });
@@ -125,7 +124,7 @@ const ExperienceForm = ({
                             )} */}
           </Flex>
 
-          <Input
+          {/* <Input
             type="text"
             {...register("startDate")}
             bg="#F4F6F8"
@@ -134,7 +133,7 @@ const ExperienceForm = ({
             width="100%"
             color="black"
             placeholder="Jan 2021"
-          />
+          /> */}
         </Field.Root>
         <Field.Root width="100%">
           <Flex width="100%" alignItems="center" justifyContent="space-between">
@@ -148,7 +147,7 @@ const ExperienceForm = ({
                             )} */}
           </Flex>
 
-          <Input
+          {/* <Input
             {...register("endDate")}
             bg="
                 #F4F6F8"
@@ -158,7 +157,7 @@ const ExperienceForm = ({
             color="black"
             type={"text"}
             placeholder="Present"
-          />
+          /> */}
         </Field.Root>
       </Flex>
     </form>

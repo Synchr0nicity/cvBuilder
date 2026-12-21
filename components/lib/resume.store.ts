@@ -3,17 +3,28 @@ import { create } from "zustand";
 
 type ResumeStore = {
   resume: ResumeData | null;
-  setResume: (resume: ResumeData) => void;
+  setResume: (
+    resume:
+      | ResumeData
+      | ((_prev: ResumeData | null) => ResumeData | null)
+      | null,
+  ) => void;
   setSummary: (summary: string) => void;
   setPersonalInfo: (personalInfo: PersonalInfo) => void;
-  setWorkExperiences: (workExperience: WorkExperience) => void;
+  setWorkExperiences: (workExperiences: WorkExperience[]) => void;
   autoSaveStatus: string | null;
   setAutoSaveStatus: (status: string) => void;
 };
 
+// TODO: Store one application ResumeData shape and avoid mutating it with
+// UI-only form state. If server saves fail, consider optimistic rollback or
+// keep pending patches separately.
 export const useResumeStore = create<ResumeStore>((set) => ({
   resume: null,
-  setResume: (resume) => set({ resume: resume }),
+  setResume: (resume) =>
+    set((state) => ({
+      resume: resume instanceof Function ? resume(state.resume) : resume,
+    })),
   setSummary: (summary) =>
     set((state) => ({
       resume: state.resume ? { ...state.resume, summary } : null,
@@ -22,9 +33,9 @@ export const useResumeStore = create<ResumeStore>((set) => ({
     set((state) => ({
       resume: state.resume ? { ...state.resume, personalInfo } : null,
     })),
-  setWorkExperiences: (workExperience) =>
+  setWorkExperiences: (workExperiences) =>
     set((state) => ({
-      resume: state.resume ? { ...state.resume, workExperience } : null,
+      resume: state.resume ? { ...state.resume, workExperiences } : null,
     })),
   autoSaveStatus: null,
   setAutoSaveStatus: (status) => set({ autoSaveStatus: status }),

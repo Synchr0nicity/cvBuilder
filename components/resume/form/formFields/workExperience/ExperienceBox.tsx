@@ -1,10 +1,10 @@
-import { Experience } from "@/types/resume";
+import { WorkExperience } from "@/types/resume";
 import { Flex, Heading, Text } from "@chakra-ui/react";
 
 const ExperienceBox = ({
   experience,
 }: {
-  experience: Experience | undefined;
+  experience: WorkExperience | undefined;
 }) => {
   return (
     <Flex
@@ -31,8 +31,8 @@ const ExperienceBox = ({
         {experience?.location ?? "San Francisco, CA"}
       </Text>
       <Text mb="0" color="#64748BB2" fontSize="10px" fontWeight="500">
-        {experience?.startDate ?? "Jan 2021"} -{" "}
-        {experience?.endDate ?? "Present"}
+        {/* {experience?.startDate ?? "Jan 2021"} -{" "}
+        {experience?.endDate ?? "Present"} */}
       </Text>
     </Flex>
   );

@@ -12,7 +12,7 @@ import {
 import { motion } from "framer-motion";
 import DraggableHeader from "../components/DraggableHeader";
 import { useFormContext } from "react-hook-form";
-import { Resume } from "@/components/lib/resume.z";
+import { ResumeFormValues } from "@/components/lib/resume.z";
 // import { useForm, useWatch } from "react-hook-form";
 // import debounce from "lodash/debounce";
 // import { useParams } from "next/navigation";
@@ -27,7 +27,15 @@ const PersonalInfoField = () => {
   // const params = useParams();
   // const resumeId = params.id as string;
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const { register } = useFormContext<Resume>();
+  // TODO: For editor validation, ensure personalInfo is an object in RHF
+  // default/reset values. Check errors.personalInfo and
+  // errors.personalInfo.firstName separately; a nullable/missing personalInfo
+  // relation can produce an error on personalInfo instead of firstName.
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<ResumeFormValues>();
+  const firstNameError = errors.personalInfo?.firstName;
   // const saveToastId = "personal-info-save";
   // const resume = useResumeStore((s) => s.resume);
   // const setPersonalInfo = useResumeStore((s) => s.setPersonalInfo);
@@ -167,7 +175,7 @@ const PersonalInfoField = () => {
         overflow="hidden"
       >
         <Flex alignItems="center" gap="16px">
-          <Field.Root width="100%">
+          <Field.Root width="100%" invalid={!!firstNameError}>
             <Flex
               width="100%"
               alignItems="center"
@@ -184,6 +192,11 @@ const PersonalInfoField = () => {
             </Flex>
 
             <Input
+              // TODO: Wire RHF validation errors to Chakra here. Read
+              // `errors.personalInfo?.firstName`, set Field.Root
+              // `invalid={Boolean(...)}`, and render the RHF message in
+              // Field.ErrorText. This hardcoded error text cannot be tied to
+              // RHF/Chakra invalid state automatically.
               {...register("personalInfo.firstName")}
               bg="
               #F4F6F8"
@@ -194,6 +207,7 @@ const PersonalInfoField = () => {
               type={"text"}
               placeholder="Alex"
             />
+            <Field.ErrorText>First name is required.</Field.ErrorText>
           </Field.Root>
           <Field.Root width="100%">
             <Flex
