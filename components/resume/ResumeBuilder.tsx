@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { ResumeData } from "@/types/resume";
 import { useResumeStore } from "@/components/lib/resume.store";
 import ResumeEditor from "./form/ResumeForm";
+import { Resume } from "@prisma/client";
 type ResumeBuilderProps = {
   resume: ResumeData | null;
 };

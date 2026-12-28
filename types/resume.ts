@@ -1,10 +1,10 @@
-import { ZodUUID } from "zod";
+import { UUID } from "crypto";
 
 export type WorkExperience = {
-  id?: ZodUUID;
-  jobTitle: string;
-  company: string;
-  description: string;
+  id: UUID;
+  jobTitle?: string;
+  company?: string;
+  description?: string;
   location?: string;
   startDate?: string;
   endDate?: string;
@@ -24,7 +24,7 @@ export type PersonalInfo = {
 export type ResumeData = {
   id: string;
   title: string;
-  personalInfo?: PersonalInfo | null;
+  personalInfo: PersonalInfo | null;
   summary?: string | null;
   workExperiences?: WorkExperience[];
 };

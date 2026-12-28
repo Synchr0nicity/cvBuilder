@@ -35,18 +35,30 @@ const ResumeEditor = () => {
     // live editor validation. Full resumeSchema validation is not partial
     // autosave validation; use a patch/section schema for draft saves.
     resolver: zodResolver(resumeSchema),
-    // defaultValues: resume,
+    defaultValues: {
+      title: resume?.title ?? "",
+      personalInfo: {
+        firstName: resume?.personalInfo?.firstName ?? "",
+        lastName: resume?.personalInfo?.lastName ?? "",
+        email: resume?.personalInfo?.email ?? "",
+        phone: resume?.personalInfo?.phone ?? "",
+      },
+      summary: resume?.summary ?? "",
+      workExperiences: resume?.workExperiences ?? [],
+    },
     mode: "onBlur",
   });
+
+  const { reset } = form;
 
   // TODO: If reset(resume) is needed after store updates, normalize nulls and
   // guard against resetting while the user is editing/autosaving. Resetting can
   // replace dirty/touched RHF state and interfere with validation.
   // const { reset } = form;
 
-  // useEffect(() => {
-  //   if (resume) reset(resume);
-  // }, [resume, reset]);
+  useEffect(() => {
+    if (resume) reset(resume);
+  }, [resume, reset]);
 
   return (
     <FormProvider {...form}>

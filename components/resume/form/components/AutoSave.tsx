@@ -1,68 +1,65 @@
 "use client";
 
+import { updateResumeAction } from "@/components/lib/actions";
 import { useResumeStore } from "@/components/lib/resume.store";
 import {
+  personalInfoSchema,
   ResumeFormValues,
   resumePatchSchema,
   workExperiencesSchema,
 } from "@/components/lib/resume.z";
+import { ResumeData } from "@/types/resume";
 import { RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { useForm, useFormContext, useWatch } from "react-hook-form";
-import { uuid } from "zod";
 
 type SaveStatus = "saving" | "saved" | "error";
 
 export function AutoSave() {
-  const resume = useResumeStore((s) => s.resume);
+  const resume = useResumeStore.getState().resume;
   const setResume = useResumeStore((s) => s.setResume);
   const [status, setStatus] = useState<SaveStatus>("saved");
 
   // const values = useWatch({ control });
   const {
     control,
-    getValues,
-    formState: { isDirty, dirtyFields },
+    formState: { isDirty },
   } = useFormContext<ResumeFormValues>();
 
   const values = useWatch({ control });
 
   const timeoutRef = useRef<null | ReturnType<typeof setTimeout>>(null);
 
-  function useAutoSave(ref: RefObject<NodeJS.Timeout | null>, delay = 1000) {
+  function scheduleAutoSave(
+    ref: RefObject<NodeJS.Timeout | null>,
+    delay = 1000,
+  ) {
     // Cancel previous timer
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
 
     // Schedule a new save
-    timeoutRef.current = setTimeout(() => {
-      console.log("debounced value", values);
+    timeoutRef.current = setTimeout(async () => {
       setStatus("saving");
-      // TODO: Build and validate a dirty-field patch here instead of validating
-      // all watched values against a full resume schema or patching the store
-      // from the entire form snapshot. Omit absent JSON fields; only send fields
-      // that changed.
-      // const result = resumePatchSchema.safeParse(values);
 
-      // if (!result.success) {
-      //   return;
-      // }
+      const result = resumePatchSchema.safeParse(values);
+
+      if (!result.success) {
+        setStatus("error");
+        return;
+      }
+
+      const validatedData = result.data;
+
+      const patch = {
+        ...validatedData,
+      };
+
+      const previousResume = structuredClone(resume);
 
       setResume((prev) => {
         if (!prev) return prev;
 
-        // TODO: Before merging/store updates, decide whether autosave should
-        // update the store optimistically or only after the server action
-        // succeeds. Avoid reset loops caused by store updates flowing into RHF.
-        const patch = values;
-        const workExperiencesResult =
-          patch.workExperiences === undefined
-            ? null
-            : workExperiencesSchema.safeParse(patch.workExperiences);
-
-        // TODO: Work-experience partial objects are not sufficient for
-        // create/update/delete intent. Replace this merge with the chosen
-        // collection operation model.
         return {
           ...prev,
           ...(patch.title !== undefined ? { title: patch.title } : {}),
@@ -82,18 +79,21 @@ export function AutoSave() {
                       },
               }
             : {}),
-          ...(workExperiencesResult?.success
-            ? {
-                workExperiences: workExperiencesResult.data.map((obj) => ({
-                  ...obj,
-                  id: uuid(),
-                })),
-              }
-            : {}),
         };
       });
 
-      setStatus("saved");
+      try {
+        const result = await updateResumeAction(resume?.id ?? "", patch);
+
+        if (!result.success) {
+          throw new Error(result.error);
+        }
+        setStatus("saved");
+        console.log("Updated Resume Successfully.", result);
+      } catch (error) {
+        setResume(previousResume as ResumeData);
+        throw new Error();
+      }
     }, delay);
   }
 
@@ -110,7 +110,7 @@ export function AutoSave() {
   useEffect(() => {
     if (!isDirty) return;
 
-    useAutoSave(timeoutRef);
+    scheduleAutoSave(timeoutRef);
   }, [isDirty, values]);
   // const initialRef = useRef<Resume | undefined | null>(resume);
 

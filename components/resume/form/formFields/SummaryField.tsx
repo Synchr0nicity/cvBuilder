@@ -1,15 +1,16 @@
 "use client";
 import { Field, Flex, Textarea } from "@chakra-ui/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import DraggableHeader from "../components/DraggableHeader";
 import { motion } from "framer-motion";
 
 import { debounce } from "lodash";
 import { useParams } from "next/navigation";
 import { toaster } from "@/components/ui/toaster";
 import { useResumeStore } from "@/components/lib/resume.store";
-import { useForm, useWatch } from "react-hook-form";
-import { updateSummary } from "@/components/lib/actions";
+import { useForm, useFormContext, useWatch } from "react-hook-form";
+import { ResumeFormValues } from "@/components/lib/resume.z";
+import FieldHeader from "../components/FieldHeader";
+// import { updateSummary } from "@/components/lib/actions";
 
 const MotionFlex = motion(Flex);
 
@@ -17,73 +18,52 @@ const SummaryField = () => {
   const params = useParams();
   const resumeId = params.id as string;
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const saveToastId = "summary-save";
-  const setSummary = useResumeStore((s) => s.setSummary);
-  const summary = useResumeStore((s) => s.resume)?.summary ?? "";
 
-  const previousSummaryRef = useRef(summary);
-  const latestSummaryRef = useRef(summary);
-  const saveIdRef = useRef(0);
+  const { register } = useFormContext<ResumeFormValues>();
 
-  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const value = e.target.value;
+  // useEffect(() => {
+  //   if (isInitialRender.current) {
+  //     isInitialRender.current = false;
+  //     return;
+  //   }
 
-    previousSummaryRef.current = latestSummaryRef.current;
-    latestSummaryRef.current = value;
+  //   const saveId = ++saveIdRef.current;
+  //   const previousSummary = previousSummaryRef.current;
 
-    toaster.create({
-      id: saveToastId,
-      title: "Saving",
-      type: "loading",
-    });
-    setSummary(value);
-  };
+  //   const timeout = setTimeout(async () => {
+  //     try {
+  //       toaster.create({
+  //         id: saveToastId,
+  //         title: "Saving",
+  //         type: "loading",
+  //       });
 
-  const isInitialRender = useRef(true);
+  //       await updateSummary(resumeId, summary);
 
-  useEffect(() => {
-    if (isInitialRender.current) {
-      isInitialRender.current = false;
-      return;
-    }
+  //       toaster.update(saveToastId, {
+  //         title: "Saved",
+  //         type: "success",
+  //       });
+  //     } catch (error) {
+  //       if (
+  //         saveId === saveIdRef.current &&
+  //         latestSummaryRef.current === summary
+  //       ) {
+  //         setSummary(previousSummary);
+  //         latestSummaryRef.current = previousSummary;
+  //       }
 
-    const saveId = ++saveIdRef.current;
-    const previousSummary = previousSummaryRef.current;
+  //       toaster.create({
+  //         title: "Failed to save",
+  //         description:
+  //           error instanceof Error ? error.message : "Something went wrong",
+  //         type: "error",
+  //       });
+  //     }
+  //   }, 800);
 
-    const timeout = setTimeout(async () => {
-      try {
-        toaster.create({
-          id: saveToastId,
-          title: "Saving",
-          type: "loading",
-        });
-
-        await updateSummary(resumeId, summary);
-
-        toaster.update(saveToastId, {
-          title: "Saved",
-          type: "success",
-        });
-      } catch (error) {
-        if (
-          saveId === saveIdRef.current &&
-          latestSummaryRef.current === summary
-        ) {
-          setSummary(previousSummary);
-          latestSummaryRef.current = previousSummary;
-        }
-
-        toaster.create({
-          title: "Failed to save",
-          description:
-            error instanceof Error ? error.message : "Something went wrong",
-          type: "error",
-        });
-      }
-    }, 800);
-
-    return () => clearTimeout(timeout);
-  }, [summary, resumeId, setSummary]);
+  //   return () => clearTimeout(timeout);
+  // }, [summary, resumeId, setSummary]);
 
   return (
     <Flex
@@ -94,7 +74,7 @@ const SummaryField = () => {
       border="solid 1px #E2E8F0"
       borderRadius="12px"
     >
-      <DraggableHeader
+      <FieldHeader
         setIsCollapsed={setIsCollapsed}
         isCollapsed={isCollapsed}
         icon="fa-solid fa-align-left"
@@ -124,6 +104,7 @@ const SummaryField = () => {
           </Flex>
 
           <Textarea
+            {...register("summary")}
             bg="
                     #F4F6F8"
             border="solid 1px #E2E8F0"
@@ -138,8 +119,6 @@ record of leading design teams and
 increasing user engagement by 40% across 
 SaaS platforms."
             minHeight="107px"
-            value={summary}
-            onChange={handleChange}
           />
         </Field.Root>
       </MotionFlex>

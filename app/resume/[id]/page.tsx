@@ -3,6 +3,7 @@ import ResumeBuilder from "@/components/resume/ResumeBuilder";
 import { prisma } from "@/lib/prisma";
 import { ResumeData } from "@/types/resume";
 import { Flex } from "@chakra-ui/react";
+import { Resume } from "@prisma/client";
 import { notFound, redirect } from "next/navigation";
 
 const ResumePage = async ({ params }: { params: Promise<{ id: string }> }) => {
@@ -17,10 +18,6 @@ const ResumePage = async ({ params }: { params: Promise<{ id: string }> }) => {
       id,
       userId: session.user.id,
     },
-    include: {
-      personalInfo: true,
-      workExperiences: true,
-    },
   });
 
   if (!resume) {
@@ -32,7 +29,7 @@ const ResumePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   // extract a mapper/repository function. This cast can hide schema drift.
   return (
     <Flex width="100%" minH="0" height="calc(100vh - 63px)" overflow="hidden">
-      <ResumeBuilder resume={resume as ResumeData} />
+      <ResumeBuilder resume={resume as unknown as ResumeData} />
     </Flex>
   );
 };

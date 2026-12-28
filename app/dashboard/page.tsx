@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ResumeData } from "@/types/resume";
 import { Resume } from "@prisma/client";
 import { redirect } from "next/navigation";
+import { useEffect } from "react";
 
 const DashboardPage = async () => {
   const session = await auth();
@@ -20,7 +21,8 @@ const DashboardPage = async () => {
       updatedAt: "desc",
     },
   });
-  return <Dashboard resumes={resumes as ResumeData[]} />;
+
+  return <Dashboard resumes={resumes as unknown as ResumeData[]} />;
 };
 
 export default DashboardPage;

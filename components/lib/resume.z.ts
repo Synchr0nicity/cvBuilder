@@ -1,13 +1,13 @@
-import { z, ZodUUID } from "zod";
+import { z } from "zod";
 
 // TODO: Align required/optional fields intentionally. Work-experience fields
 // used in a draft may be optional in the UI, but final submit validation can
 // use stricter schemas derived from these base schemas.
 export const workExperienceSchema = z.object({
   id: z.uuid(),
-  jobTitle: z.string(),
-  company: z.string(),
-  description: z.string(),
+  jobTitle: z.string().min(1, "A job title is reqiured."),
+  company: z.string().optional(),
+  description: z.string().optional(),
   location: z.string().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
@@ -44,6 +44,7 @@ export const updateResumeSchema = resumeSchema.extend({
 
 export const workExperiencePatchSchema = workExperienceSchema.partial().extend({
   id: z.uuid(),
+  jobTitle: z.string().min(1, "A job title is required."),
 });
 
 export const resumePatchSchema = z.object({

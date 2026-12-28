@@ -1,7 +1,7 @@
 import { Flex, Box, Text } from "@chakra-ui/react";
 import React from "react";
 
-const DraggableHeader = ({
+const FieldHeader = ({
   isCollapsed,
   setIsCollapsed,
   section,
@@ -27,9 +27,9 @@ const DraggableHeader = ({
         alignItems="center"
         //   justifyContent="center"
       >
-        <Box color="#E2E8F0">
+        {/* <Box color="#E2E8F0">
           <i className="fa-solid fa-grip-vertical"></i>
-        </Box>
+        </Box> */}
         <Box color="#4F46E5B2">
           <i className={`fa-solid ${icon}`}></i>
         </Box>
@@ -52,4 +52,4 @@ const DraggableHeader = ({
   );
 };
 
-export default DraggableHeader;
+export default FieldHeader;

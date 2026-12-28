@@ -10,9 +10,9 @@ import {
   useState,
 } from "react";
 import { motion } from "framer-motion";
-import DraggableHeader from "../components/DraggableHeader";
 import { useFormContext } from "react-hook-form";
 import { ResumeFormValues } from "@/components/lib/resume.z";
+import FieldHeader from "../components/FieldHeader";
 // import { useForm, useWatch } from "react-hook-form";
 // import debounce from "lodash/debounce";
 // import { useParams } from "next/navigation";
@@ -153,7 +153,7 @@ const PersonalInfoField = () => {
       border="solid 1px #E2E8F0"
       borderRadius="12px"
     >
-      <DraggableHeader
+      <FieldHeader
         setIsCollapsed={setIsCollapsed}
         isCollapsed={isCollapsed}
         icon="fa-user"

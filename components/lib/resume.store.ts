@@ -1,4 +1,5 @@
 import { PersonalInfo, ResumeData, WorkExperience } from "@/types/resume";
+import { Resume } from "@prisma/client";
 import { create } from "zustand";
 
 type ResumeStore = {
@@ -9,9 +10,16 @@ type ResumeStore = {
       | ((_prev: ResumeData | null) => ResumeData | null)
       | null,
   ) => void;
+  resumes: ResumeData[];
+  setResumes: (
+    resumes:
+      | ResumeData[]
+      | ((_prev: ResumeData[] | []) => ResumeData[] | [])
+      | [],
+  ) => void;
   setSummary: (summary: string) => void;
   setPersonalInfo: (personalInfo: PersonalInfo) => void;
-  setWorkExperiences: (workExperiences: WorkExperience[]) => void;
+  // setWorkExperiences: (workExperiences: WorkExperience[]) => void;
   autoSaveStatus: string | null;
   setAutoSaveStatus: (status: string) => void;
 };
@@ -25,6 +33,11 @@ export const useResumeStore = create<ResumeStore>((set) => ({
     set((state) => ({
       resume: resume instanceof Function ? resume(state.resume) : resume,
     })),
+  resumes: [],
+  setResumes: (resumes) =>
+    set((state) => ({
+      resumes: resumes instanceof Function ? resumes(state.resumes) : resumes,
+    })),
   setSummary: (summary) =>
     set((state) => ({
       resume: state.resume ? { ...state.resume, summary } : null,
@@ -33,10 +46,10 @@ export const useResumeStore = create<ResumeStore>((set) => ({
     set((state) => ({
       resume: state.resume ? { ...state.resume, personalInfo } : null,
     })),
-  setWorkExperiences: (workExperiences) =>
-    set((state) => ({
-      resume: state.resume ? { ...state.resume, workExperiences } : null,
-    })),
+  // setWorkExperiences: (workExperiences) =>
+  //   set((state) => ({
+  //     resume: state.resume ? { ...state.resume, workExperiences } : null,
+  //   })),
   autoSaveStatus: null,
   setAutoSaveStatus: (status) => set({ autoSaveStatus: status }),
 }));

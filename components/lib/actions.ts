@@ -3,15 +3,12 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { CreateResumeData } from "@/types/resume";
+import { CreateResumeData, ResumeData } from "@/types/resume";
 import { safeParse } from "zod";
 import { ResumePatch, resumePatchSchema } from "./resume.z";
 import { recursiveFn, pickUpdatableFields } from "../helpers/functions";
-import { Prisma } from "@prisma/client";
+import { Prisma, Resume } from "@prisma/client";
 
-// TODO: Consolidate the section-specific autosave actions below into one
-// updateResume(resumeId, patch) action. The patch should contain only changed
-// fields, and the server should authenticate and verify resume ownership.
 export async function createResumeAction(data: CreateResumeData) {
   const session = await auth();
 
@@ -91,7 +88,7 @@ export async function updateResumeAction(resumeId: string, patch: ResumePatch) {
       },
     });
 
-    return updatedResumeResponse;
+    return { success: true, data: updatedResumeResponse };
   } catch (error) {
     console.error("Failed to update resume:", error);
 
@@ -103,127 +100,85 @@ export async function updateResumeAction(resumeId: string, patch: ResumePatch) {
   }
 }
 
-// TODO: This is one of the section-specific actions. For autosave, consider
-// removing it in favor of updateResume(resumeId, patch). Keep this only if
-// callers need an intentionally separate personal-info operation.
-// Before moving the Prisma call: validate the patch, authenticate, verify
-// ownership, and handle relation upsert/disconnect semantics explicitly.
-// export async function updatePersonalInfo(
-//   resumeId: string,
-//   patch: PersonalInfo,
-// ) {
-//   const session = await auth();
+export async function deleteResume(resumeId: string) {
+  const session = await auth();
+  if (!session?.user.id) {
+    redirect("/login");
+  }
 
-//   if (!session?.user?.id) {
-//     throw new Error("Not authenticated");
-//   }
+  try {
+    const response = await prisma.resume.delete({
+      where: {
+        user: { id: session.user.id },
+        id: resumeId,
+      },
+    });
 
-//   const resume = await prisma.resume.findFirst({
-//     where: {
-//       id: resumeId,
-//       userId: session.user.id,
-//     },
-//   });
+    return { success: true, data: response };
+  } catch (error) {
+    console.log("Failed to delete resume.", error);
+    return {
+      success: false,
+      error: error,
+    };
+  }
+}
 
-//   if (!resume) {
-//     throw new Error("Resume not found");
-//   }
+export async function deleteWorkExperience(
+  prevResume: ResumeData,
+  workExperienceId: string,
+) {
+  const session = await auth();
+  if (!session?.user.id) {
+    redirect("/login");
+  }
 
-//   const updated = await prisma.resume.update({
-//     where: {
-//       id: resume.id,
-//     },
-//     data: {
-//       personalInfo: {
-//         upsert: {
-//           create: patch,
-//           update: patch,
-//         },
-//       },
-//     },
-//     include: {
-//       personalInfo: true,
-//     },
-//   });
+  // const resume = await prisma.resume.findFirst({
+  //   where: {
+  //     user: { id: session.user.id },
+  //     id: prevResume.id,
+  //   },
+  // });
 
-//   revalidatePath(`/resume/${resumeId}`);
+  // if(!resume){
+  //   throw new Error("Could not find resume.")
+  // };
 
-//   return updated;
-// }
+  const cleanedWorkExperiences = prevResume.workExperiences?.filter(
+    (experience) => experience.id !== workExperienceId,
+  );
 
-// TODO: Replace or wrap this in updateResume(resumeId, patch) if it is only
-// used for autosave. The patch should use { summary: value } rather than a
-// separate positional string argument when possible.
-// export async function updateSummary(resumeId: string, patch: string) {
-//   const session = await auth();
+  const cleanedResume = {
+    personalInfo: { ...prevResume.personalInfo },
+    summary: prevResume.summary,
+    title: prevResume.title,
+    workExperiences: cleanedWorkExperiences,
+  };
 
-//   if (!session?.user?.id) {
-//     throw new Error("Not authenticated");
-//   }
+  // (Array.isArray(prevResume.workExperiences) ? prevResume.workExperiences : []).filter((experience) => {
+  //   if(!experience){return};
+  //   if(typeof experience === "object" && !Array.isArray(experience) && experience.id !== workExperienceId){
+  //     return experience
+  //   }}
+  // )
 
-//   const resume = await prisma.resume.findFirst({
-//     where: {
-//       id: resumeId,
-//       userId: session.user.id,
-//     },
-//   });
+  // const cleanedResume = {...resume, workExperiences: [...cleanedWorkExperiences]}
 
-//   if (!resume) {
-//     throw new Error("Resume not found");
-//   }
+  try {
+    const response = await prisma.resume.update({
+      where: {
+        user: { id: session.user.id },
+        id: prevResume.id,
+      },
+      data: cleanedResume,
+    });
 
-//   const updated = await prisma.resume.update({
-//     where: { id: resume.id },
-//     data: {
-//       summary: patch,
-//     },
-//   });
-
-//   return updated;
-// }
-
-// TODO: Decide whether work-experience autosave means a full collection
-// replacement or create/update/delete operations. deleteMany + create is
-// appropriate only for a complete-collection replacement and will remove
-// records/IDs that are not included. For partial/ID-based updates, use explicit
-// create/update/delete operations instead of Partial<WorkExperience>[].
-// export async function updateWorkExperience(
-//   resumeId: string,
-//   patch: WorkExperience[],
-// ) {
-//   const session = await auth();
-
-//   if (!session?.user?.id) {
-//     throw new Error("Not authenticated");
-//   }
-
-//   const resume = await prisma.resume.findFirst({
-//     where: {
-//       id: resumeId,
-//       userId: session.user.id,
-//     },
-//   });
-
-//   if (!resume) {
-//     throw new Error("Resume not found");
-//   }
-
-//   const updated = await prisma.resume.update({
-//     where: {
-//       id: resume.id,
-//     },
-//     data: {
-//       workExperiences: {
-//         deleteMany: {},
-//         create: patch,
-//       },
-//     },
-//     include: {
-//       workExperiences: true,
-//     },
-//   });
-
-//   revalidatePath(`/resume/${resumeId}`);
-
-//   return updated;
-// }
+    return { success: true, data: response };
+  } catch (error) {
+    console.log("Failed to delete resume.", error);
+    return {
+      success: false,
+      error: error,
+    };
+  }
+}

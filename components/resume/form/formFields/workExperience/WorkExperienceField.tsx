@@ -1,7 +1,7 @@
 "use client";
-import { Button, Flex } from "@chakra-ui/react";
+import { Button, Flex, Stack } from "@chakra-ui/react";
 import { useMemo, useState } from "react";
-import DraggableHeader from "../../components/DraggableHeader";
+import DraggableHeader from "../../components/FieldHeader";
 import { motion } from "framer-motion";
 import { v4 as uuid } from "uuid";
 import ExperienceBox from "./ExperienceBox";
@@ -10,6 +10,7 @@ import { toaster } from "@/components/ui/toaster";
 import { useParams } from "next/navigation";
 import { WorkExperience } from "@/components/lib/resume.z";
 import { useResumeStore } from "@/components/lib/resume.store";
+import { UUID } from "crypto";
 
 const MotionFlex = motion(Flex);
 
@@ -21,6 +22,7 @@ const WorkExperienceField = () => {
   const [trigger, setTrigger] = useState<boolean>(false);
   const saveToastId = "experience-save";
   const resume = useResumeStore((s) => s.resume);
+  const setResume = useResumeStore((s) => s.setResume);
   const workExperiences = resume?.workExperiences;
 
   const handleSubmit = async (d: WorkExperience) => {
@@ -93,7 +95,10 @@ const WorkExperienceField = () => {
         {/* {isCreating && (
           <ExperienceForm trigger={trigger} onSubmit={handleSubmit} />
         )} */}
-        <ExperienceBox experience={undefined} />
+        {/* <ExperienceBox experience={undefined} /> */}
+        <Flex w="100%" height="100%">
+          <ExperienceForm />
+        </Flex>
 
         <Flex alignItems="center" width="100%" gap="8px">
           <Button
@@ -106,15 +111,26 @@ const WorkExperienceField = () => {
             fontWeight="500"
             _hover={{ bg: "#F4F6F8" }}
             onClick={() => {
-              setIsCreating((prev) => !prev);
+              setResume((prev) => {
+                if (!prev) return prev;
+                return {
+                  ...prev,
+                  workExperiences: [
+                    ...(prev.workExperiences ?? []),
+                    {
+                      id: crypto.randomUUID() as UUID,
+                    },
+                  ],
+                };
+              });
+              // setIsCreating((prev) => !prev);
             }}
           >
             <Flex alignItems="center" justifyContent="center" gap="8px">
-              <i className={`fa-solid fa-${isCreating ? "trash" : "plus"}`}></i>{" "}
-              {isCreating ? "Cancel" : "Add Experience"}
+              <i className="fa-solid fa-plus"></i> Add Experience
             </Flex>
           </Button>
-          {isCreating && (
+          {/* {isCreating && (
             <Button
               bg="
                     #329f26"
@@ -132,7 +148,7 @@ const WorkExperienceField = () => {
                 Save
               </Flex>
             </Button>
-          )}
+          )} */}
         </Flex>
       </MotionFlex>
     </Flex>
