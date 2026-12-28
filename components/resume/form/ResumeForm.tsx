@@ -5,11 +5,12 @@ import WorkExperienceField from "./formFields/workExperience/WorkExperienceField
 import { useResumeStore } from "@/components/lib/resume.store";
 import { FormProvider, useForm } from "react-hook-form";
 import { ResumeFormValues, resumeSchema } from "@/components/lib/resume.z";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AutoSave } from "./components/AutoSave";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 const ResumeEditor = () => {
+  const hasInitializedForm = useRef(false);
   const resume = useResumeStore((s) => s.resume);
 
   // TODO: Use default values in useForm rather than leaving the form
@@ -57,7 +58,11 @@ const ResumeEditor = () => {
   // const { reset } = form;
 
   useEffect(() => {
-    if (resume) reset(resume);
+    if (!resume || hasInitializedForm.current) {
+      return;
+    }
+    reset(resume);
+    hasInitializedForm.current = true;
   }, [resume, reset]);
 
   return (

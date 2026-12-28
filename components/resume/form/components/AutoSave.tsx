@@ -9,6 +9,7 @@ import {
   workExperiencesSchema,
 } from "@/components/lib/resume.z";
 import { ResumeData } from "@/types/resume";
+import { UUID } from "crypto";
 import { RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { useForm, useFormContext, useWatch } from "react-hook-form";
 
@@ -57,6 +58,14 @@ export function AutoSave() {
 
       const previousResume = structuredClone(resume);
 
+      const validWorkExperiences = [
+        ...(patch.workExperiences
+          ? patch.workExperiences?.map((experience) => {
+              return { ...experience, id: experience.id as UUID };
+            })
+          : []),
+      ];
+
       setResume((prev) => {
         if (!prev) return prev;
 
@@ -79,6 +88,7 @@ export function AutoSave() {
                       },
               }
             : {}),
+          workExperiences: validWorkExperiences,
         };
       });
 

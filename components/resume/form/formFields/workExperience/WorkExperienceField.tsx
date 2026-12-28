@@ -8,62 +8,37 @@ import ExperienceBox from "./ExperienceBox";
 import ExperienceForm from "./ExperienceForm";
 import { toaster } from "@/components/ui/toaster";
 import { useParams } from "next/navigation";
-import { WorkExperience } from "@/components/lib/resume.z";
+import {
+  ResumeFormValues,
+  WorkExperience,
+  WorkExperiences,
+} from "@/components/lib/resume.z";
 import { useResumeStore } from "@/components/lib/resume.store";
 import { UUID } from "crypto";
+import { useFieldArray, useFormContext } from "react-hook-form";
 
 const MotionFlex = motion(Flex);
 
 const WorkExperienceField = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isCreating, setIsCreating] = useState<boolean>(false);
-  const params = useParams();
-  const resumeId = params.id as string;
-  const [trigger, setTrigger] = useState<boolean>(false);
   const saveToastId = "experience-save";
-  const resume = useResumeStore((s) => s.resume);
   const setResume = useResumeStore((s) => s.setResume);
-  const workExperiences = resume?.workExperiences;
+  const { control } = useFormContext<ResumeFormValues>();
 
-  const handleSubmit = async (d: WorkExperience) => {
-    // if (d.jobTitle?.length === 0) {
-    //   console.error("Job title needed");
-    //   setTrigger(false);
-    //   return;
-    // }
-    try {
-      toaster.create({
-        id: saveToastId,
-        title: "Saving",
-        type: "loading",
-      });
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "workExperiences",
+  });
 
-      const dataWithId = { ...d, id: uuid() };
+  const handleAddExperience = () => {
+    const newExperience = { id: crypto.randomUUID() as UUID, jobTitle: "" };
 
-      // await updateResumeData(resumeId, {
-      // workExperience: [...workExperiences, dataWithId],
-      // });
-
-      toaster.update(saveToastId, {
-        title: "Saved",
-        type: "success",
-      });
-    } catch (error) {
-      toaster.create({
-        title: "Failed to save",
-        description:
-          error instanceof Error ? error.message : "Something went wrong",
-        type: "error",
-      });
-      console.error(
-        error instanceof Error ? error.message : "Something went wrong",
-      );
-    }
-
-    setIsCreating(false);
-    setTrigger(false);
+    append(newExperience);
   };
 
+  const experiences = fields.map((field) => {
+    return { ...field, id: field.id as UUID };
+  });
   return (
     <Flex
       className="formField-container"
@@ -97,7 +72,7 @@ const WorkExperienceField = () => {
         )} */}
         {/* <ExperienceBox experience={undefined} /> */}
         <Flex w="100%" height="100%">
-          <ExperienceForm />
+          <ExperienceForm experiences={experiences} remove={remove} />
         </Flex>
 
         <Flex alignItems="center" width="100%" gap="8px">
@@ -110,21 +85,7 @@ const WorkExperienceField = () => {
             color="#64748B"
             fontWeight="500"
             _hover={{ bg: "#F4F6F8" }}
-            onClick={() => {
-              setResume((prev) => {
-                if (!prev) return prev;
-                return {
-                  ...prev,
-                  workExperiences: [
-                    ...(prev.workExperiences ?? []),
-                    {
-                      id: crypto.randomUUID() as UUID,
-                    },
-                  ],
-                };
-              });
-              // setIsCreating((prev) => !prev);
-            }}
+            onClick={handleAddExperience}
           >
             <Flex alignItems="center" justifyContent="center" gap="8px">
               <i className="fa-solid fa-plus"></i> Add Experience

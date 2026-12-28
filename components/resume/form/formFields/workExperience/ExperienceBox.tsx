@@ -15,16 +15,26 @@ import {
   Text,
   Textarea,
 } from "@chakra-ui/react";
-import { useFormContext } from "react-hook-form";
+import {
+  useFieldArray,
+  UseFieldArrayRemove,
+  useFormContext,
+} from "react-hook-form";
 
-const ExperienceBox = ({ index }: { index: number }) => {
+const ExperienceBox = ({
+  index,
+  remove,
+}: {
+  index: number;
+  remove: UseFieldArrayRemove;
+}) => {
   const {
     register,
     formState: { errors },
   } = useFormContext<ResumeFormValues>();
 
   const openModal = useModalStore((s) => s.openModal);
-  const onClose = useModalStore((s) => s.closeModal);
+  // const onClose = useModalStore((s) => s.closeModal);
 
   const resume = useResumeStore((s) => s.resume);
   const setResume = useResumeStore((s) => s.setResume);
@@ -44,6 +54,7 @@ const ExperienceBox = ({ index }: { index: number }) => {
         (resume?.workExperiences ?? [])[index].id,
       );
       console.log("Successfully deleted experience.", result);
+      remove(index);
       setResume((prev) => {
         if (!prev) return prev;
         const workExperiences = prev.workExperiences ?? [];
@@ -81,6 +92,13 @@ const ExperienceBox = ({ index }: { index: number }) => {
         <Box color="#E2E8F0" mb="10px">
           <i className="fa-solid fa-grip-vertical"></i>
         </Box>
+        <Heading>
+          {resume && resume.workExperiences
+            ? resume.workExperiences[index]
+              ? resume.workExperiences[index].jobTitle
+              : undefined
+            : undefined}
+        </Heading>
         <Flex
           onClick={(e) => {
             e.stopPropagation();

@@ -6,28 +6,26 @@ import { Field, Flex, Input, NumberInput, Stack } from "@chakra-ui/react";
 import React, { useEffect } from "react";
 import {
   useFieldArray,
+  UseFieldArrayRemove,
   useForm,
   useFormContext,
   useWatch,
 } from "react-hook-form";
 import ExperienceBox from "./ExperienceBox";
 
-const ExperienceForm = () => {
-  const { control } = useFormContext<ResumeFormValues>();
-
-  const {
-    fields: experiences,
-    append,
-    remove,
-  } = useFieldArray({
-    control,
-    name: "workExperiences",
-  });
-
+const ExperienceForm = ({
+  experiences,
+  remove,
+}: {
+  experiences: WorkExperience[];
+  remove: UseFieldArrayRemove;
+}) => {
   return (
     <Stack width="100%" gap="20px">
       {experiences.map((experience, index) => {
-        return <ExperienceBox key={experience.id} index={index} />;
+        return (
+          <ExperienceBox key={experience.id} index={index} remove={remove} />
+        );
       })}
     </Stack>
   );
