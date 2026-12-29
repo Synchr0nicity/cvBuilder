@@ -37,6 +37,7 @@ const Dashboard = ({ resumes }: { resumes: ResumeData[] }) => {
       setLoading(false);
     }
   };
+
   return (
     <Flex width="100%" height="100%" mt="100px" justifyContent="center">
       <Flex flexDir="column" gap="24px" alignItems="center">
@@ -44,14 +45,15 @@ const Dashboard = ({ resumes }: { resumes: ResumeData[] }) => {
         <Button
           onClick={() =>
             createResumeAction({
-              title: "Testio",
+              title: "Untitled resume",
               workExperiences: [],
               personalInfo: {
-                firstName: "Dominic",
-                lastName: "Abbott",
-                phone: "6034569789",
+                firstName: "",
+                lastName: "",
+                email: "",
+                phone: "",
               },
-              summary: "I am a hard working bastard",
+              summary: "",
             })
           }
         >
