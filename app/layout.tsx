@@ -5,6 +5,8 @@ import NavBar from "@/components/layout/NavBar";
 import { Toaster } from "@/components/ui/toaster";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import GlobalModal from "@/components/globalModals/GlobalModal";
+import InProgressBar from "@/components/layout/InProgressBar";
+import { Box } from "@chakra-ui/react";
 
 export const metadata: Metadata = {
   title: "CV Builder",
@@ -26,9 +28,12 @@ export default function RootLayout({
       </head> */}
       <body suppressHydrationWarning>
         <Provider>
-          <NavBar />
+          <Box position="fixed" top="0" left="0" w="100%" zIndex={1000}>
+            <InProgressBar />
+            <NavBar />
+          </Box>
 
-          <main style={{ paddingTop: "61px" }}>{children}</main>
+          <main style={{ paddingTop: "113px" }}>{children}</main>
           <Toaster />
           <GlobalModal />
         </Provider>

@@ -12,13 +12,12 @@ const NavBar = () => {
     <Flex
       px="20px"
       py="10px"
-      w="100vw"
+      w="100%"
       alignItems="center"
-      position="fixed"
+      position="static"
       justifyContent="space-between"
       borderBottom="solid 1px grey"
       bg="white"
-      // zIndex={10}
     >
       <Text
         cursor="pointer"
